@@ -1,26 +1,143 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Editorial Finance — refined editorial / industrial-utilitarian.
+ * Locked at brainstorm 2026-05-10 (docs/brainstorms/...editorial-finance-...).
+ * Color tokens in OKLCH. Light = warm-neutral paper; dark = ink-blue substrate.
+ * Money colors are muted (moss + oxide red), not saturated — finance pros
+ * distrust loud P/L coloring at scan speed.
+ */
+
+@theme {
+  --color-surface: oklch(98.4% 0.004 95);
+  --color-surface-muted: oklch(95.6% 0.006 95);
+  --color-surface-sunken: oklch(92.8% 0.008 95);
+  --color-foreground: oklch(22% 0.012 270);
+  --color-foreground-muted: oklch(48% 0.012 270);
+  --color-border: oklch(88% 0.006 95);
+  --color-accent: oklch(48% 0.07 195);
+  --color-accent-emphasis: oklch(38% 0.09 195);
+  --color-success: oklch(52% 0.10 155);
+  --color-warning: oklch(70% 0.13 75);
+  --color-danger: oklch(54% 0.16 25);
+  --color-pos: oklch(40% 0.07 155); /* status badge only — never on numbers */
+  --color-neg: oklch(46% 0.13 25); /* negative money */
+
+  --font-display: var(--font-display), ui-serif, Georgia, serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --color-surface: oklch(16% 0.012 250);
+    --color-surface-muted: oklch(20% 0.014 250);
+    --color-surface-sunken: oklch(13% 0.012 250);
+    --color-foreground: oklch(94% 0.006 95);
+    --color-foreground-muted: oklch(68% 0.010 95);
+    --color-border: oklch(28% 0.014 250);
+    --color-accent: oklch(72% 0.10 195);
+    --color-accent-emphasis: oklch(82% 0.10 195);
+    --color-pos: oklch(72% 0.11 155);
+    --color-neg: oklch(70% 0.14 25);
+  }
+
+  html,
+  body {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Stable scrollbar gutter avoids layout shift in tabular regions. */
+  html {
+    scrollbar-gutter: stable;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  /*
+   * Numeric typography — non-negotiable for finance.
+   * Tabular figures + lining nums + slashed zero so amount columns don't
+   * shimmer during sort/scroll.
+   */
+  .num {
+    font-feature-settings: "tnum" 1, "lnum" 1, "zero" 1;
+    font-variant-numeric: tabular-nums lining-nums slashed-zero;
+    font-family: var(--font-mono);
+  }
+  .num-display {
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+  }
+
+  /*
+   * KPI Hero — Triptych signature element (3 hero KPI on Closing Dashboard).
+   * Slice 7 will consume .kpi-hero on Net Profit / Cash Balance / Closing
+   * Readiness Score, .kpi-secondary on the 9 supporting KPIs.
+   */
+  .kpi-hero {
+    font-family: var(--font-display);
+    font-size: 88px;
+    font-weight: 300;
+    line-height: 1;
+    font-optical-sizing: auto;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.02em;
+  }
+  .kpi-secondary {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.1;
+    font-optical-sizing: auto;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+}
+
+/*
+ * Motion — one coordinated entrance only. Sidebar entries stagger-fade on
+ * first paint. No hover lifts, no button bounces. Honors reduced-motion.
+ */
+@keyframes navIn {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-nav-item] {
+  animation: navIn 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+[data-nav-item]:nth-child(1) { animation-delay: 40ms; }
+[data-nav-item]:nth-child(2) { animation-delay: 80ms; }
+[data-nav-item]:nth-child(3) { animation-delay: 120ms; }
+[data-nav-item]:nth-child(4) { animation-delay: 160ms; }
+[data-nav-item]:nth-child(5) { animation-delay: 200ms; }
+[data-nav-item]:nth-child(6) { animation-delay: 240ms; }
+[data-nav-item]:nth-child(7) { animation-delay: 280ms; }
+[data-nav-item]:nth-child(8) { animation-delay: 320ms; }
+[data-nav-item]:nth-child(9) { animation-delay: 360ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-nav-item] {
+    animation: none;
+  }
 }

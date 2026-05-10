@@ -1,7 +1,7 @@
 ---
 title: Bootstrap Foundation Slice — types, dummy data, layout, role switcher
 type: feat
-status: active
+status: completed
 date: 2026-05-10
 origin:
   - PRD_Finance_ERP_Dashboard.md
@@ -363,17 +363,17 @@ Brainstorm 2026-05-10 secara eksplisit menolak elemen-elemen berikut untuk menja
 
 ## Acceptance Criteria
 
-- [ ] `app/` ter-migrasi ke `src/app/`, `next dev` berjalan tanpa error, halaman default `/` masih render
-- [ ] `tsconfig.json` path alias `@/*` menunjuk `./src/*`, semua import mengikuti
-- [ ] `src/types/` berisi 11 interface dari PRD §11 + branded ID types untuk minimal `UserId`, `BusinessId`, `AccountId`, `TransactionId`, `CategoryId`
-- [ ] `src/data/dummy-*.ts` berisi 11 generator + factory `getDummyDataset(seed?: number)` yang return semua entitas terkonsolidasi
-- [ ] Volume dummy data sesuai PRD §12: 3 users, 1 business, 25 accounts (nama persis 25 akun PRD §9.1), 10.000 transactions, 30 categories, 40 rules, 100 review queue items, 50 transfer matches, 12 inventory closings, 100 audit logs
-- [ ] `src/app/(app)/layout.tsx` berisi sidebar nav dengan 9 entry (PRD §16: Dashboard, CSV Upload, Review Queue, Closing, Transactions, Reports, Inventory Closing, Cash Entry, Settings) — entry yang dilarang per role disembunyikan via `can()`
-- [ ] Role switcher dropdown di top-bar dengan 3 opsi (Owner/Admin/Viewer); ganti role mengubah sidebar visibility live
-- [ ] `src/lib/permissions.ts` mengencode tabel PRD §7 secara lengkap; unit test (jika test runner sudah dipasang di slice ini) atau type test memverifikasi semua row
-- [ ] `src/lib/ai/ai-provider.ts` interface + `mock-ai-provider.ts` implementation; tidak ada implementation real provider
-- [ ] `npm run lint` pass; `npm run build` pass
-- [ ] README atau `docs/foundation.md` mendokumentasikan keputusan: `src/` migration, no localStorage di MVP, permission via `can()`, dummy data immutability
+- [x] `app/` ter-migrasi ke `src/app/`, `next dev` berjalan tanpa error, halaman default `/` masih render
+- [x] `tsconfig.json` path alias `@/*` menunjuk `./src/*`, semua import mengikuti
+- [x] `src/types/` berisi 11 interface dari PRD §11 + branded ID types untuk minimal `UserId`, `BusinessId`, `AccountId`, `TransactionId`, `CategoryId`
+- [x] `src/data/dummy-*.ts` berisi 11 generator + factory `getDummyDataset(seed?: number)` yang return semua entitas terkonsolidasi
+- [x] Volume dummy data sesuai PRD §12: 3 users, 1 business, 25 accounts (nama persis 25 akun PRD §9.1), 10.000 transactions, 30 categories, 40 rules, 100 review queue items, 50 transfer matches, 12 inventory closings, 100 audit logs
+- [x] `src/app/(app)/layout.tsx` berisi sidebar nav dengan 9 entry (PRD §16: Dashboard, CSV Upload, Review Queue, Closing, Transactions, Reports, Inventory Closing, Cash Entry, Settings) — entry yang dilarang per role disembunyikan via `can()`
+- [x] Role switcher dropdown di top-bar dengan 3 opsi (Owner/Admin/Viewer); ganti role mengubah sidebar visibility live
+- [x] `src/lib/permissions.ts` mengencode tabel PRD §7 secara lengkap; unit test (jika test runner sudah dipasang di slice ini) atau type test memverifikasi semua row
+- [x] `src/lib/ai/ai-provider.ts` interface + `mock-ai-provider.ts` implementation; tidak ada implementation real provider
+- [x] `npm run lint` pass; `npm run build` pass
+- [x] README atau `docs/foundation.md` mendokumentasikan keputusan: `src/` migration, no localStorage di MVP, permission via `can()`, dummy data immutability
 
 ## Success Metrics
 
