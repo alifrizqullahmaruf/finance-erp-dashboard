@@ -1,19 +1,82 @@
-import { PlaceholderScreen } from "@/components/layout/PlaceholderScreen";
+import { getDummyDataset } from "@/data";
+import {
+  aggregate,
+  detectBlockers,
+  readinessScore,
+} from "@/lib/closing";
+import { resolvePeriod } from "@/lib/closing/period-resolver";
+import { AccountUploadStatus } from "@/components/closing/AccountUploadStatus";
+import { BlockingValidationsPanel } from "@/components/closing/BlockingValidationsPanel";
+import { ClosingHeader } from "@/components/closing/ClosingHeader";
+import { PeriodTimeline } from "@/components/closing/PeriodTimeline";
+import { SecondaryKpiGrid } from "@/components/closing/SecondaryKpiGrid";
+import { Triptych } from "@/components/closing/Triptych";
 
-export default function ClosingPage() {
+// Server Component. Reads searchParams.period (Promise unwrap per Next 16),
+// runs pure aggregation/blocker/score functions, passes plain values to
+// downstream components (mostly Server, a few Client). Client Components
+// for interactivity: PeriodSelector, Tooltip (hero score), and (Phase 5)
+// ClosePeriodAction.
+export default async function ClosingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string }>;
+}) {
+  const { period: requested } = await searchParams;
+  const dataset = getDummyDataset();
+  const period = resolvePeriod(requested, dataset.periodClosings);
+
+  const allPeriods = [...dataset.periodClosings]
+    .sort((a, b) => a.period.localeCompare(b.period))
+    .map((p) => p.period);
+
+  const kpis = aggregate({
+    period,
+    accounts: dataset.accounts,
+    transactions: dataset.transactions,
+    csvUploads: dataset.csvUploads,
+    transferMatches: dataset.transferMatches,
+    inventoryClosings: dataset.inventoryClosings,
+    periodClosings: dataset.periodClosings,
+    baseCurrency: dataset.business.baseCurrency,
+  });
+
+  const blockers = detectBlockers({
+    period,
+    accounts: dataset.accounts,
+    transactions: dataset.transactions,
+    csvUploads: dataset.csvUploads,
+    transferMatches: dataset.transferMatches,
+    inventoryClosings: dataset.inventoryClosings,
+  });
+
+  const score = readinessScore(blockers);
+
   return (
-    <PlaceholderScreen
-      title="Closing"
-      slice="Slice 7 · Pending — Triptych KPI signature"
-      description="Centerpiece screen: 3 hero KPI (Net Profit, Cash Balance, Closing Readiness Score) at Fraunces 88px Light + 9 secondary KPI at 32px regular. Blocking validations panel, period-close action gated by close_period permission."
-      acceptanceCriteria={[
-        "Triptych hero KPI grid (.kpi-hero × 3 + .kpi-secondary × 9)",
-        "Timeline + 25-account upload status",
-        "Blocking validations panel (uncategorized, unresolved discrepancies, transfer-match pending)",
-        "Closing readiness score calculation",
-        "Owner-only close-period action (admin denied per PRD §7)",
-        "Closing snapshot + SHA-256 hash on success",
-      ]}
-    />
+    <div className="flex min-w-0 flex-col">
+      <ClosingHeader
+        period={period}
+        status={kpis.periodStatus}
+        allPeriods={allPeriods}
+      />
+      <Triptych
+        netProfit={kpis.netProfit}
+        cashBalance={kpis.cashBalance}
+        readinessScore={score}
+        blockers={blockers}
+        currency={kpis.currency}
+      />
+      <BlockingValidationsPanel blockers={blockers} canActOnCtas={true} />
+      <PeriodTimeline
+        closings={dataset.periodClosings}
+        selectedPeriod={period}
+      />
+      <SecondaryKpiGrid kpis={kpis} />
+      <AccountUploadStatus
+        accounts={dataset.accounts}
+        uploads={dataset.csvUploads}
+        period={period}
+      />
+    </div>
   );
 }
