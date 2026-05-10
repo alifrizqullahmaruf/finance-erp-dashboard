@@ -7,6 +7,7 @@ import {
 import { resolvePeriod } from "@/lib/closing/period-resolver";
 import { AccountUploadStatus } from "@/components/closing/AccountUploadStatus";
 import { BlockingValidationsPanel } from "@/components/closing/BlockingValidationsPanel";
+import { ClosePeriodAction } from "@/components/closing/ClosePeriodAction";
 import { ClosingHeader } from "@/components/closing/ClosingHeader";
 import { PeriodTimeline } from "@/components/closing/PeriodTimeline";
 import { SecondaryKpiGrid } from "@/components/closing/SecondaryKpiGrid";
@@ -52,12 +53,31 @@ export default async function ClosingPage({
 
   const score = readinessScore(blockers);
 
+  const periodTxIds = dataset.transactions
+    .filter((t) => t.date.startsWith(period))
+    .map((t) => t.id);
+  const blockerCount = blockers.filter((b) => b.status === "blocking").length;
+
   return (
     <div className="flex min-w-0 flex-col">
       <ClosingHeader
         period={period}
         status={kpis.periodStatus}
         allPeriods={allPeriods}
+        closeAction={
+          <ClosePeriodAction
+            period={period}
+            status={kpis.periodStatus}
+            totals={{
+              revenue: kpis.totalRevenue,
+              expense: kpis.totalExpense,
+              netProfit: kpis.netProfit,
+            }}
+            txIdsToLock={periodTxIds}
+            currency={kpis.currency}
+            blockerCount={blockerCount}
+          />
+        }
       />
       <Triptych
         netProfit={kpis.netProfit}
