@@ -1,11 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import { AlertTriangle, Check, Circle } from "lucide-react";
 import type { Blocker } from "@/lib/closing/blockers";
+import { useSessionStore } from "@/stores/useSessionStore";
+import { useMutationsStore } from "@/stores/useMutationsStore";
 import { cn } from "@/lib/utils";
 
 interface BlockingValidationsPanelProps {
   blockers: Blocker[];
-  canActOnCtas: boolean; // viewer hides CTAs (deny upload/review/etc.)
+  period: string; // for closed-state override via mutations store
 }
 
 // 6 blocker rows. Status icon + label + count + CTA-link. Amber for blocking
@@ -14,20 +18,33 @@ interface BlockingValidationsPanelProps {
 // list separators, not decorative rules.
 export function BlockingValidationsPanel({
   blockers,
-  canActOnCtas,
+  period,
 }: BlockingValidationsPanelProps) {
-  const unresolvedCount = blockers.filter((b) => b.status === "blocking").length;
+  const role = useSessionStore((s) => s.currentRole);
+  const isClosedByMutation = useMutationsStore((s) =>
+    s.closedPeriods.has(period),
+  );
+
+  // Closed periods have no actionable blockers — show all resolved.
+  // Viewer never has CTAs (deny upload/review/transactions edit).
+  const effectiveBlockers = isClosedByMutation
+    ? blockers.map((b) => ({ ...b, status: "resolved" as const, count: 0 }))
+    : blockers;
+  const canActOnCtas = role !== "viewer" && !isClosedByMutation;
+  const unresolvedCount = effectiveBlockers.filter(
+    (b) => b.status === "blocking",
+  ).length;
 
   return (
     <section className="border border-[--color-border] bg-[--color-surface] mt-10">
       <header className="flex items-baseline justify-between border-b border-[--color-border] px-6 py-3">
         <h2 className="font-display text-[20px]">Blocking validations</h2>
         <span className="num text-[12px] text-[--color-foreground-muted]">
-          {unresolvedCount} of {blockers.length}
+          {unresolvedCount} of {effectiveBlockers.length}
         </span>
       </header>
       <ol>
-        {blockers.map((b) => (
+        {effectiveBlockers.map((b) => (
           <li
             key={b.category}
             className="grid grid-cols-[20px_1fr_auto_auto] items-center gap-4 border-b border-[--color-border] px-6 py-4 last:border-b-0"

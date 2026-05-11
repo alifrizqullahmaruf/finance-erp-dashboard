@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import type { Account, CSVUpload, UploadStatus } from "@/types/account";
+import { useSessionStore } from "@/stores/useSessionStore";
+import { can } from "@/lib/permissions";
 import { StatusChip, type ChipTone } from "./StatusChip";
 
 interface AccountUploadStatusProps {
@@ -56,6 +60,9 @@ export function AccountUploadStatus({
       };
     });
 
+  const role = useSessionStore((s) => s.currentRole);
+  const isInteractive = can(role, "csv_upload");
+
   return (
     <section className="mt-10">
       <header className="mb-3 flex items-baseline justify-between">
@@ -65,12 +72,9 @@ export function AccountUploadStatus({
         </span>
       </header>
       <ol className="grid grid-cols-5 gap-px bg-[--color-border] border border-[--color-border] max-md:grid-cols-2 max-sm:grid-cols-1">
-        {rows.map(({ account, status, lastUploadedAt }) => (
-          <li key={account.id}>
-            <Link
-              href={`/upload?account=${account.id}&period=${period}`}
-              className="block bg-[--color-surface] hover:bg-[--color-surface-muted] px-3 py-3 text-left flex flex-col gap-1.5 min-h-[72px] transition-colors"
-            >
+        {rows.map(({ account, status, lastUploadedAt }) => {
+          const cellContent = (
+            <>
               <span className="text-[12px] text-[--color-foreground] line-clamp-1">
                 {account.name}
               </span>
@@ -79,13 +83,27 @@ export function AccountUploadStatus({
                 label={STATUS_LABEL[status]}
               />
               <time className="num text-[10px] text-[--color-foreground-muted]">
-                {lastUploadedAt
-                  ? formatTimestamp(lastUploadedAt)
-                  : "—"}
+                {lastUploadedAt ? formatTimestamp(lastUploadedAt) : "—"}
               </time>
-            </Link>
-          </li>
-        ))}
+            </>
+          );
+          const cellClass =
+            "bg-[--color-surface] flex flex-col gap-1.5 px-3 py-3 text-left min-h-18 transition-colors";
+          return (
+            <li key={account.id}>
+              {isInteractive ? (
+                <Link
+                  href={`/upload?account=${account.id}&period=${period}`}
+                  className={`${cellClass} hover:bg-[--color-surface-muted]`}
+                >
+                  {cellContent}
+                </Link>
+              ) : (
+                <div className={cellClass}>{cellContent}</div>
+              )}
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

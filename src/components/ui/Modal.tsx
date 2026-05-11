@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
@@ -23,10 +23,6 @@ export function Modal({
 }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  // Avoid hydration mismatch from portal target.
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -40,7 +36,10 @@ export function Modal({
     }
   }, [isOpen]);
 
-  if (!mounted) return null;
+  // SSR-safe portal target. Modal only opens via client state (isOpen),
+  // so server renders null and client renders the dialog — no hydration
+  // mismatch because nothing visible exists in either tree until user opens.
+  if (typeof document === "undefined") return null;
 
   return createPortal(
     <dialog

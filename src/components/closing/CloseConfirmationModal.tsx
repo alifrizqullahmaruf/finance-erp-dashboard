@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ export function CloseConfirmationModal({
   const [error, setError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
 
+  const router = useRouter();
   const currentUserId = useSessionStore((s) => s.currentUserId);
   const applyClose = useMutationsStore((s) => s.applyClose);
 
@@ -104,6 +106,11 @@ export function CloseConfirmationModal({
       },
     });
     setStep(3);
+    // Trigger Server Component re-fetch so any UI subscribed to URL state
+    // (status badges that don't read mutations store) sees fresh data.
+    // Mutation-aware Client Components update immediately via store
+    // subscription regardless.
+    router.refresh();
   };
 
   return (

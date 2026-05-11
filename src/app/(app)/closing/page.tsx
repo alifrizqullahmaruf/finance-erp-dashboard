@@ -86,7 +86,7 @@ export default async function ClosingPage({
         blockers={blockers}
         currency={kpis.currency}
       />
-      <BlockingValidationsPanel blockers={blockers} canActOnCtas={true} />
+      <BlockingValidationsPanel blockers={blockers} period={period} />
       <PeriodTimeline
         closings={dataset.periodClosings}
         selectedPeriod={period}
