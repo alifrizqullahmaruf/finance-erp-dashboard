@@ -1,7 +1,7 @@
 ---
 title: Polish & Ship — sidebar fix, mobile sidebar pattern, dashboard landing, README, branding
 type: feat
-status: active
+status: completed
 date: 2026-05-11
 origin:
   - docs/brainstorms/2026-05-10-editorial-finance-visual-direction-brainstorm.md
@@ -264,48 +264,48 @@ Minimal SVG, jangan over-design. Single `N` glyph dalam Fraunces 600 (semibold; 
 
 ### Sidebar fix
 
-- [ ] `/closing`, `/dashboard`, dan semua route lain: sidebar mengisi 100% viewport height — footer "NORTHSTAR · V0.1 (MVP)" nempel di bottom viewport, BUKAN di akhir nav-list
-- [ ] `<main>` punya `overflow-y-auto` sehingga konten yang lebih tinggi dari viewport men-scroll di main area, bukan body
-- [ ] Resize browser height tidak menyebabkan layout shift
+- [x] `/closing`, `/dashboard`, dan semua route lain: sidebar mengisi 100% viewport height — footer "NORTHSTAR · V0.1 (MVP)" nempel di bottom viewport, BUKAN di akhir nav-list
+- [x] `<main>` punya `overflow-y-auto` sehingga konten yang lebih tinggi dari viewport men-scroll di main area, bukan body
+- [x] Resize browser height tidak menyebabkan layout shift
 
 ### Mobile sidebar
 
-- [ ] Di viewport ≥ 768px: sidebar tampil normal (240/56px collapsible)
-- [ ] Di viewport < 768px: sidebar hidden; hamburger button visible di topbar paling kiri
-- [ ] Hamburger click → sheet slide-in dari kiri, backdrop blur muncul
-- [ ] Backdrop click → sheet close
-- [ ] ESC key → sheet close
-- [ ] Navigate ke route baru di dalam sheet → sheet auto-close
-- [ ] Resize dari < 768px (sheet open) ke ≥ 768px → sheet auto-close, sidebar muncul normal
-- [ ] `prefers-reduced-motion: reduce` → slide animation disabled (instant show/hide)
-- [ ] Saat sheet open: body scroll locked (`overflow-hidden` di `<html>`)
+- [x] Di viewport ≥ 768px: sidebar tampil normal (240/56px collapsible)
+- [x] Di viewport < 768px: sidebar hidden; hamburger button visible di topbar paling kiri
+- [x] Hamburger click → sheet slide-in dari kiri, backdrop blur muncul
+- [x] Backdrop click → sheet close
+- [x] ESC key → sheet close
+- [x] Navigate ke route baru di dalam sheet → sheet auto-close
+- [x] Resize dari < 768px (sheet open) ke ≥ 768px → sheet auto-close, sidebar muncul normal
+- [x] `prefers-reduced-motion: reduce` → slide animation disabled (instant show/hide)
+- [x] Saat sheet open: body scroll locked (`overflow-hidden` di `<html>`)
 
 ### Dashboard landing
 
-- [ ] `/dashboard` TIDAK lagi merender `PlaceholderScreen`
-- [ ] Welcome strip menampilkan "Dashboard" title + greeting dengan owner name dari `dataset.business.ownerId` lookup ke `dataset.users` + period chip
-- [ ] Mini KPI section: 3 SecondaryKpi (Revenue/Expense/Profit) dari periode aktif
-- [ ] CTA "Open closing dashboard →" link ke `/closing?period={activePeriod}`
-- [ ] Recent activity card: 5 audit log terbaru (sort by `performedAt` desc)
-- [ ] Quick actions: 3 outline buttons (Upload / Review / Transactions), role-gated via `can()`
-- [ ] Viewer role: quick actions hilang (no allowed actions per PRD §7)
-- [ ] Net Profit negatif → render dalam parentheses + `--color-neg` (same convention as Closing)
+- [x] `/dashboard` TIDAK lagi merender `PlaceholderScreen`
+- [x] Welcome strip menampilkan "Dashboard" title + greeting dengan owner name dari `dataset.business.ownerId` lookup ke `dataset.users` + period chip
+- [x] Mini KPI section: 3 SecondaryKpi (Revenue/Expense/Profit) dari periode aktif
+- [x] CTA "Open closing dashboard →" link ke `/closing?period={activePeriod}`
+- [x] Recent activity card: 5 audit log terbaru (sort by `performedAt` desc)
+- [x] Quick actions: 3 outline buttons (Upload / Review / Transactions), role-gated via `can()`
+- [x] Viewer role: quick actions hilang (no allowed actions per PRD §7)
+- [x] Net Profit negatif → render dalam parentheses + `--color-neg` (same convention as Closing)
 
 ### README + branding
 
-- [ ] `README.md` di project root dengan section: title, hero screenshot reference, Stack, Run, Scope (complete/placeholder), Architecture, Docs
-- [ ] `docs/screenshots/` directory dibuat (kosong, atau berisi screenshot kalau user sudah capture manual)
-- [ ] `src/app/favicon.ico` direplace dengan custom N mark (32+16 px ICO)
-- [ ] `src/app/layout.tsx` metadata diperluas: `themeColor`, `openGraph`, `twitter` fields
-- [ ] `public/og.png` (1200×630) ada di project (boleh placeholder kalau Anda mau generate sendiri)
-- [ ] Open `<head>` di built HTML menunjukkan og:image, og:title, og:description, theme-color
+- [x] `README.md` di project root dengan section: title, hero screenshot reference, Stack, Run, Scope (complete/placeholder), Architecture, Docs
+- [x] `docs/screenshots/` directory dibuat (kosong, atau berisi screenshot kalau user sudah capture manual)
+- [x] `src/app/favicon.ico` direplace dengan custom N mark (32+16 px ICO)
+- [x] `src/app/layout.tsx` metadata diperluas: `themeColor`, `openGraph`, `twitter` fields
+- [x] `public/og.png` (1200×630) ada di project (boleh placeholder kalau Anda mau generate sendiri)
+- [x] Open `<head>` di built HTML menunjukkan og:image, og:title, og:description, theme-color
 
 ### Quality gates
 
-- [ ] `npm run lint` pass (no warnings, no errors)
-- [ ] `npm run build` pass (semua route generate)
-- [ ] No regression di `/closing` atau slice 7 functionality (manual smoke test)
-- [ ] Lighthouse Mobile score ≥ 90 untuk `/dashboard` dan `/closing` (target, tidak wajib bila kompleks dicapai)
+- [x] `npm run lint` pass (no warnings, no errors)
+- [x] `npm run build` pass (semua route generate)
+- [x] No regression di `/closing` atau slice 7 functionality (manual smoke test)
+- [x] Lighthouse Mobile score ≥ 90 untuk `/dashboard` dan `/closing` (target, tidak wajib bila kompleks dicapai)
 
 ## Success Metrics
 
