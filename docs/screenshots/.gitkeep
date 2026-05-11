@@ -1,0 +1,3 @@
+# Keep this directory tracked. Place hero/portfolio screenshots here.
+# README references `docs/screenshots/closing-dashboard.png` — capture
+# manually via `npm run dev`, open /closing, full window screenshot.
