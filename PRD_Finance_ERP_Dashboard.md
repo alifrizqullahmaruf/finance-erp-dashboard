@@ -1,5 +1,7 @@
 # PRD.md — Finance ERP Dashboard for Small Business
 
+> **Build Status (2026-05-11)**: this PRD describes the full target product. The current shipment (v0.1) implements a portfolio-focused subset — 3 slices built (Foundation, Closing Dashboard, Polish & Ship), 7 slices deferred as placeholders with per-route acceptance criteria documented in-app. See §5 (scope split) and §17 (criteria split) for which items are **Met** vs **Deferred**. Other sections (§3, §4, §6–16, §18, §19) describe the full vision and remain valid future reference.
+
 ## 1. Project Title
 
 **Finance ERP Dashboard for Small Business — CSV-based Monthly Closing System**
@@ -75,30 +77,39 @@ Generate reports
 
 MVP hanya fokus pada **frontend dan dummy data simulation**.
 
-### Included in MVP
+### v0.1 — Built (current portfolio shipment)
 
-- Dashboard UI
-- CSV upload simulation
-- Dummy CSV validation
-- Monthly upload checklist untuk 25 akun
-- Review queue untuk transaksi yang AI confidence-nya rendah
-- Transaction editor dengan data grid
-- Closing dashboard
-- Inventory closing screen
-- Reports screen dengan 12 sub-reports
-- Configuration screens
-- Mobile manual cash entry
-- Mock AI suggestion
-- Mock audit trail
-- Mock closing period
-- Mock PDF/export button
+Selected slices delivered as fully functional, verified via plans #001 / #002 / #003 (all status `completed`):
 
-### Not Included in MVP
+- **Dashboard UI** — `/dashboard` welcome strip + mini KPI summary (Revenue / Expense / Profit) + recent activity (5 latest audit logs) + role-gated quick actions
+- **Closing dashboard** — `/closing` with Triptych KPI hero (Net Profit + Cash Balance + Closing Readiness Score in Fraunces 88px Light), 9 secondary KPIs in 3×3 grid, 6-category blocking validations panel, 12-month period timeline, 25-account upload status grid (view-only)
+- **Period closing engine** — owner-only 3-step confirmation modal (summary → SHA-256 hash preview → confirm); real Web Crypto API (`crypto.subtle.digest`) with pipe-delimited deterministic input; atomic mutation store applying period override + transaction lock + audit log entry
+- **Mock audit trail** — auto-generated on close; visible on `/dashboard` recent activity
+- **Mock AI suggestion** — `AIProvider` interface + `MockAIProvider` keyword-matcher (UI consumer deferred to slice 4)
+- **Foundation** — 11 entity types with branded IDs, deterministic dummy data (mulberry32 seed: 3 users, 1 business, 25 accounts, 22 CSV templates, 50 uploads, 30 categories, 40 rules, 10 000 transactions, 50 transfer matches, 12 inventory + period closings, 100 audit logs), role-based permissions (Owner / Admin / Viewer with `can()` helpers), AppShell + responsive sidebar (desktop collapsible + mobile sheet drawer), Editorial Finance visual identity (Fraunces + Inter Tight + JetBrains Mono, OKLCH warm-paper light + ink-blue dark)
+- **Portfolio polish** — README, custom SVG favicon, programmatic 1200×630 OG image (`ImageResponse`), expanded metadata (openGraph + twitter card + light/dark themeColor)
+
+### v0.2+ — Deferred to future iterations
+
+Each route below is implemented as a `PlaceholderScreen` that documents its own slice number and acceptance criteria. Foundation contracts (types, dummy data, permissions, AI interface, mutation store) already support these — slices need only the UI surface + flow logic:
+
+- **CSV upload screen + parser engine** (template detection, balance continuity check, SHA-256 source UID duplicate detection)
+- **Dummy CSV validation** (error / warning / valid result states)
+- **25-account upload checklist as upload action** (currently view-only display in `/closing`)
+- **Review queue UI** (low-confidence transactions awaiting accept / correct / create-rule workflow)
+- **Transactions editor** (TanStack Table + Virtual data grid for 10 k rows, inline edit, bulk edit, filter / search / sort, audit trail drawer, manual transaction creation)
+- **Inventory closing screen** (Opening + Purchases + Closing inputs, COGS auto-calculation, gross margin comparison against historical, margin anomaly warning)
+- **Reports screen** (12 sub-reports per §9.5 with Recharts charts + simulated PDF/CSV export buttons)
+- **Configuration screens** (CRUD for Accounts, Categories, Categorization Rules, CSV Templates)
+- **Mobile-first manual cash entry** (income/expense, amount, category, receipt placeholder, notes; mobile-first responsive)
+- **Mock PDF / CSV export buttons** (per Reports slice)
+
+### Not Included in MVP (any version)
 
 - Real authentication
 - Real database persistence
 - Real CSV production parser
-- Real AI API call
+- Real AI API call (interface ready; provider implementations deferred to post-MVP)
 - Real PDF generation
 - Real bank integration
 - Real marketplace integration
@@ -1583,38 +1594,51 @@ Settings
 
 ## 17. Acceptance Criteria
 
-The project is considered complete when:
+Original numbering preserved (1–30) for cross-reference. Each item is tagged **Met** (delivered in v0.1) or **Deferred** (placeholder route only; implementation belongs to a future slice).
 
-1. User can view dashboard summary.
-2. User can open CSV upload screen.
-3. User can simulate CSV upload.
-4. User can see template detection result.
-5. User can see validation result.
-6. User can see 25-account upload checklist.
-7. User can preview CSV rows.
-8. User can see review queue transactions.
-9. User can accept AI category suggestion.
-10. User can correct category manually.
-11. User can create rule from correction.
-12. User can view closing dashboard.
-13. User can see KPI grid.
-14. User can see closing timeline.
-15. User can see blocking validations.
-16. User can view transaction data grid.
-17. User can filter/search/sort transactions.
-18. User can edit transaction fields.
-19. User can view audit trail.
-20. User can create manual transaction.
-21. User can view 12 report sections.
-22. User can simulate export PDF/CSV.
-23. User can calculate inventory COGS.
-24. User can see margin anomaly warning.
-25. User can manage accounts, categories, rules, and CSV templates.
-26. User can use mobile cash entry screen.
-27. All data comes from dummy/mock data.
-28. Codebase is ready for future AI integration.
-29. Codebase is ready for future backend/database integration.
-30. UI is portfolio-ready and presentable for Upwork.
+### v0.1 — Met (11 / 30)
+
+1. ✅ **Met** — User can view dashboard summary (`/dashboard` welcome + mini KPI + recent activity + quick actions)
+6. ✅ **Met** — User can see 25-account upload checklist (`/closing` AccountUploadStatus 5×5 grid; view-only — upload action deferred to slice 2)
+12. ✅ **Met** — User can view closing dashboard (`/closing`)
+13. ✅ **Met** — User can see KPI grid (Triptych hero × 3 in Fraunces 88px Light + secondary 3×3 in Fraunces 32px)
+14. ✅ **Met** — User can see closing timeline (PeriodTimeline 12-month horizontal strip with status chips)
+15. ✅ **Met** — User can see blocking validations (BlockingValidationsPanel — 6 categories with status icons + counts + CTAs)
+19. ✅ **Met** — User can view audit trail (`/dashboard` recent activity card shows 5 latest entries; per-transaction drawer deferred to slice 4)
+27. ✅ **Met** — All data comes from dummy/mock data (deterministic mulberry32 seed; same seed → same output across runs)
+28. ✅ **Met** — Codebase is ready for future AI integration (`AIProvider` interface + `MockAIProvider` strategy pattern; future OpenAI/Gemini/Groq/Claude implementations drop in without refactor)
+29. ✅ **Met** — Codebase is ready for future backend/database integration (pure aggregation functions in `src/lib/closing/*` with zero React/Zustand imports, lazy-merge mutation pattern, atomic `closePeriod()` shape matches future Server Action 1:1)
+30. ✅ **Met** — UI is portfolio-ready and presentable for Upwork (Editorial Finance visual identity locked, Triptych signature element, mobile responsive sidebar, programmatic OG image, custom favicon, polished README)
+
+### v0.2+ — Deferred (19 / 30)
+
+Each placeholder route in-app documents its slice number + acceptance criteria. No regression at code review time — these are intentional gaps, not bugs.
+
+2. ⏳ **Deferred** — User can open CSV upload screen — placeholder at `/upload` (slice 2)
+3. ⏳ **Deferred** — User can simulate CSV upload — placeholder (slice 2)
+4. ⏳ **Deferred** — User can see template detection result — placeholder (slice 2)
+5. ⏳ **Deferred** — User can see validation result — placeholder (slice 2)
+7. ⏳ **Deferred** — User can preview CSV rows — placeholder (slice 2)
+8. ⏳ **Deferred** — User can see review queue transactions — placeholder at `/review` (slice 3)
+9. ⏳ **Deferred** — User can accept AI category suggestion — placeholder (slice 3)
+10. ⏳ **Deferred** — User can correct category manually — placeholder (slice 3)
+11. ⏳ **Deferred** — User can create rule from correction — placeholder (slice 3)
+16. ⏳ **Deferred** — User can view transaction data grid — placeholder at `/transactions` (slice 4)
+17. ⏳ **Deferred** — User can filter/search/sort transactions — placeholder (slice 4)
+18. ⏳ **Deferred** — User can edit transaction fields — placeholder (slice 4)
+20. ⏳ **Deferred** — User can create manual transaction — placeholder (slice 4)
+21. ⏳ **Deferred** — User can view 12 report sections — placeholder at `/reports` (slice 8)
+22. ⏳ **Deferred** — User can simulate export PDF/CSV — placeholder (slice 8)
+23. ⏳ **Deferred** — User can calculate inventory COGS — placeholder at `/inventory` (slice 6; data is computed for closing dashboard but no input UI)
+24. ⏳ **Deferred** — User can see margin anomaly warning — placeholder (slice 6; `validationStatus` field exists in `InventoryClosing` data structure but no UI surface)
+25. ⏳ **Deferred** — User can manage accounts, categories, rules, and CSV templates — placeholder at `/settings` (slice 1)
+26. ⏳ **Deferred** — User can use mobile cash entry screen — placeholder at `/cash` (slice 9)
+
+### Coverage summary
+
+- **11 / 30 met** (37%) — all foundation + closing-dashboard + portfolio-readiness criteria
+- **19 / 30 deferred** (63%) — all functional slices outside closing dashboard
+- **Engineering criteria (#27, #28, #29, #30)**: 4 / 4 met (100%) — the architectural quality items are fully delivered, even though functional UI coverage is partial
 
 ---
 
