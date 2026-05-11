@@ -26,9 +26,50 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Northstar — Monthly Closing",
+  title: {
+    default: "Northstar — Monthly Closing",
+    template: "%s · Northstar",
+  },
   description:
-    "Finance ERP dashboard for small business: CSV-based monthly closing, AI-assisted categorization, and reconciliation.",
+    "Finance ERP dashboard for small business: CSV-based monthly closing, AI-assisted categorization, and reconciliation. Portfolio MVP.",
+  applicationName: "Northstar",
+  authors: [{ name: "Alif Rizqullah M" }],
+  keywords: [
+    "finance",
+    "erp",
+    "small business",
+    "monthly closing",
+    "csv",
+    "dashboard",
+    "next.js",
+    "portfolio",
+  ],
+  openGraph: {
+    title: "Northstar — Monthly Closing",
+    description:
+      "Finance ERP dashboard for small business — CSV-based closing, AI-ready, dummy data only.",
+    type: "website",
+    siteName: "Northstar",
+    // OG image is auto-discovered from src/app/opengraph-image.tsx
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Northstar — Monthly Closing",
+    description:
+      "Finance ERP dashboard for small business — CSV-based closing, AI-ready, dummy data only.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+// Separate viewport export (Next 16 split metadata + viewport per docs).
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF8F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#1F2230" },
+  ],
 };
 
 export default function RootLayout({
