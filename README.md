@@ -96,3 +96,4 @@ Editorial Finance, refined-minimalism (not maximalism) — finance ERP rewards t
 ## License
 
 Source available for portfolio review. Not production-ready — no real persistence, no real auth, no real bank integration. Use at your own risk.
+# finance-erp-dashboard
