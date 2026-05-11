@@ -32,13 +32,21 @@ const ICONS: Record<Feature, React.ReactNode> = {
   audit_log: null,
 };
 
-export function Sidebar() {
+interface SidebarProps {
+  className?: string;
+  // When true, ignore the store's `sidebarCollapsed` (always render expanded).
+  // Used by MobileSidebarSheet — drawer is always full-width.
+  forceExpanded?: boolean;
+}
+
+export function Sidebar({ className, forceExpanded = false }: SidebarProps) {
   const { currentRole, sidebarCollapsed } = useSessionStore(
     useShallow((s) => ({
       currentRole: s.currentRole,
       sidebarCollapsed: s.sidebarCollapsed,
     })),
   );
+  const effectiveCollapsed = forceExpanded ? false : sidebarCollapsed;
 
   const visible = FEATURE_NAV.filter((entry) => can(currentRole, entry.feature));
 
@@ -46,23 +54,24 @@ export function Sidebar() {
     <aside
       className={cn(
         "flex h-full flex-col border-r border-[--color-border] bg-[--color-surface]",
-        sidebarCollapsed ? "w-14" : "w-60",
+        effectiveCollapsed ? "w-14" : "w-60",
+        className,
       )}
     >
       <div
         className={cn(
           "flex h-12 items-center border-b border-[--color-border] px-3",
-          sidebarCollapsed && "justify-center px-0",
+          effectiveCollapsed && "justify-center px-0",
         )}
       >
         <span
           className={cn(
             "font-display text-[18px] leading-none",
-            sidebarCollapsed && "text-[16px]",
+            effectiveCollapsed && "text-[16px]",
           )}
           style={{ fontOpticalSizing: "auto" }}
         >
-          {sidebarCollapsed ? "N" : "Northstar"}
+          {effectiveCollapsed ? "N" : "Northstar"}
         </span>
       </div>
 
@@ -73,7 +82,7 @@ export function Sidebar() {
             href={entry.href}
             label={entry.label}
             icon={ICONS[entry.feature]}
-            collapsed={sidebarCollapsed}
+            collapsed={effectiveCollapsed}
           />
         ))}
       </nav>
@@ -81,10 +90,10 @@ export function Sidebar() {
       <div
         className={cn(
           "border-t border-[--color-border] p-3 text-[10px] uppercase tracking-[0.08em] text-[--color-foreground-muted]",
-          sidebarCollapsed && "px-0 text-center",
+          effectiveCollapsed && "px-0 text-center",
         )}
       >
-        {sidebarCollapsed ? "v0.1" : "Northstar · v0.1 (mvp)"}
+        {effectiveCollapsed ? "v0.1" : "Northstar · v0.1 (mvp)"}
       </div>
     </aside>
   );
